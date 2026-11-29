@@ -17,6 +17,7 @@ from ai.guardrails.evidence import verify_quotes
 from ai.guardrails.sensitive import is_sensitive
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.extract import PROMPT_DIR
+from ai.parsing.sections import split_sections
 
 log = logging.getLogger(__name__)
 MAX_QUESTIONS = 3
@@ -86,21 +87,22 @@ def evidence_candidates(masked_cv: str, criteria: Sequence[CriterionInfo]) -> li
         return []
     # clean_cv converts `<`/`>` to `‹`/`›`; recover the exact masked_cv line so `<`/`>` claims still match verbatim
     unescape = {_escape_tags(line.strip()): line.strip() for line in (masked_cv or "").splitlines() if line.strip()}
+    summary_lines = {line.strip() for section in split_sections(masked_cv) if section.key == "summary" for line in section.text.splitlines()}
     ranked: list[tuple[int, CriterionInfo, str]] = []
     for raw in safe.text.splitlines():
         cleaned = raw.strip()
         quote = unescape.get(cleaned, cleaned)
-        if not 12 <= len(quote) <= 300 or not _CLAIM.search(quote):
+        if not 12 <= len(quote) <= 300 or (not _CLAIM.search(quote) and quote not in summary_lines):
             continue
         if quote not in masked_cv and not verify_quotes([quote], masked_cv):
             continue
         words = _terms(quote)
         for criterion in criteria:
             common = words & _terms(criterion.name + " " + criterion.description)
-            if not common and criterion.category != "project":
+            if not common and (criterion.category != "project" or quote in summary_lines):
                 continue
             # A quantified result WITH explicit ownership is relatively well explained.
-            if _NUMBER.search(quote) and re.search(
+            if quote not in summary_lines and _NUMBER.search(quote) and re.search(
                 r"직접|담당|제가|본인|\b(?:i|led|owned|designed|built|implemented|developed|architected)\b", quote, re.I
             ):
                 continue
@@ -124,7 +126,11 @@ def _rules(items: list[tuple[CriterionInfo, str]]) -> list[VerificationQuestion]
     seen_questions: set[str] = set()
     seen_quotes: set[str] = set()
     for criterion, quote in items:
-        if any(word in quote.lower() for word in ("개선", "최적화", "성능", "improv", "optim", "perform", "latenc", "throughput", "reduc", "faster")):
+        if criterion.category == "other":
+            question = f"For {criterion.name}, can you explain the situation described in your CV, your own actions, and the outcome, if applicable?"
+            reason = "Self-reported competence needs confirmation; the quote is not proof of proficiency."
+            checks = ("Specific situation and individual contribution", "Concrete actions and alternatives", "Outcome and how it was confirmed")
+        elif any(word in quote.lower() for word in ("개선", "최적화", "성능", "improv", "optim", "perform", "latenc", "throughput", "reduc", "faster")):
             question = f"For {criterion.name}, how did you measure performance before and after optimization, and which part did you modify directly?"
             reason = "Measurement metrics and your individual contribution need clarification."
             checks = ("Baseline and post-change metrics/tools", "Code changes you directly made", "How the improvement was verified")
@@ -156,6 +162,7 @@ def generate_questions(
     quote_set = {quote for _, quote in candidates}
     escaped_to_quote = {_escape_tags(quote): quote for quote in quote_set}
     valid_criteria = {c.id: c for c in criteria}
+    valid_pairs = {(c.id, quote) for c, quote in candidates}
     if llm is not None:
         system = (PROMPT_DIR / "cv_verification.md").read_text(encoding="utf-8")
         criteria_lines = "\n".join(
@@ -179,7 +186,7 @@ def generate_questions(
             for q in output.questions:
                 criterion = valid_criteria.get(q.criterion_id)
                 quote = escaped_to_quote.get(q.cv_quote, q.cv_quote)
-                if criterion is None or quote not in quote_set:
+                if criterion is None or (q.criterion_id, quote) not in valid_pairs:
                     continue
                 if not verify_quotes([quote], masked_cv):
                     continue
