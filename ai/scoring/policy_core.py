@@ -3,6 +3,7 @@ No LLM. Role/degree/skills rules must be reviewed per job. Evidence is a CV asse
 """
 from datetime import date
 import re
+from ai.parsing.sections import split_sections
 
 def norm(x):return ' '.join(x.casefold().split())
 NEGATIVE = re.compile(r"경험\s*(?:없|하지)|사용\s*(?:안|하지\s*않|하지\s*못)|사용\s*한\s*적\s*없|미사용|not\s+used|never\s+used|no\s+experience", re.I)
@@ -44,7 +45,7 @@ def skill(p,v,complete):
  return dict(score=score,qualification='met' if met else 'not_met' if complete else 'unknown',evidence=list(dict.fromkeys(ev)),method='policy:skill_'+p['logic'],reason='Explicit logic; use bonus from verified work/project lines only',details={'alternatives':traces})
 
 def interview(p,v):
- lines=v['cv_text'].splitlines();idx=lines.index('자기소개서') if '자기소개서' in lines else len(lines);tail=lines[idx+1:];matched=[l for l in tail if any(term(t,l) for t in p['topics'])];concrete=[l for l in matched if any(term(t,l) for t in p['action_terms']) and any(term(t,l) for t in p['outcome_terms'])]
+ tail=[line for section in split_sections(v['cv_text']) if section.key=='summary' for line in section.text.splitlines()];matched=[l for l in tail if any(term(t,l) for t in p['topics'])];concrete=[l for l in matched if any(term(t,l) for t in p['action_terms']) and any(term(t,l) for t in p['outcome_terms'])]
  return dict(score=None,qualification='unknown',evidence=concrete or matched,method='policy:interview_only',reason='Self-report requires interview confirmation; no Fit contribution',details={'flag':'potential_concrete_evidence' if concrete else 'self_claim' if matched else 'not_documented','interview_prompt':'관련 경험에서 본인의 행동, 대안, 결과 및 검증 방법을 설명해 주세요.'})
 
 def evaluate(criteria,v,policies,today=date(2026,11,29),complete_synthetic=False):
