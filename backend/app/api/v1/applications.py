@@ -18,9 +18,10 @@ from app.schemas.application import (
     StatusUpdate,
 )
 from app.schemas.gate import GateStatusT
+from app.schemas.policy_preview import PolicyPreviewIn
 from app.schemas.verification import VerificationOut
 from app.services import application_service as svc
-from app.services import evaluation_service, verification_service
+from app.services import evaluation_service, verification_service, policy_preview_service
 
 router = APIRouter(tags=["applications"])
 
@@ -108,3 +109,8 @@ def recruiter_verification_questions(application_id: int, db: DbSession, user: C
 @router.put("/applications/{application_id}/status", response_model=ApplicationOut, summary="Recruiter changes the status")
 def set_status(application_id: int, body: StatusUpdate, db: DbSession, user: CompanyUser):
     return svc.to_out(db, svc.set_status(db, user, application_id, body.status))
+
+@router.post("/applications/{application_id}/policy-preview", summary="Preview recruiter-confirmed policy without modifying Fit or ranking")
+def policy_preview(application_id: int, body: PolicyPreviewIn, db: DbSession, user: CompanyUser, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return policy_preview_service.preview(db, user, application_id, body)
