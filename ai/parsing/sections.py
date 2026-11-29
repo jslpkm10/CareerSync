@@ -17,7 +17,7 @@ _HEADINGS = {
     "skill": (
         "기술", "기술 스택", "보유 기술", "스킬", "skills", "tech stack", "technical skills", "kỹ năng", "kỹ năng chuyên môn",
     ),
-    "summary": ("자기소개", "소개", "요약", "summary", "about me", "profile", "tóm tắt năng lực"),
+    "summary": ("자기소개", "자기소개서", "소개", "요약", "summary", "about me", "profile", "tóm tắt năng lực"),
     "activity": ("활동", "대외활동", "수상", "activities", "awards"),
 }
 _STRIP = re.compile(r"^[\s#*■□●○◆◇▶▷•\-\[\]【】<>()0-9.]+|[\s:：\[\]【】<>()]+$")
