@@ -15,6 +15,7 @@ import { ErrorPanel, InlineError, Loading, Notice } from '@/components/common/St
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
 import ui from '@/components/common/ui.module.css';
 import { CandidateCv, CriterionEvidence } from './CandidateEvidence';
+import FitContribution from './FitContribution';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
@@ -347,6 +348,8 @@ export default function ApplicantDetail({
                 </section>
               )}
             </div>
+
+            {evaluation.state.status === 'ok' && <FitContribution row={row} evaluation={evaluation.state.data} />}
 
             {/* Criterion evidence cards */}
             <div className={w.stackMd}>
