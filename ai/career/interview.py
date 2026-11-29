@@ -91,13 +91,13 @@ _BY_CATEGORY: dict[str, dict[int, tuple[str, Kind, str]]] = {
     # category: {depth: (question template, kind, intent template)}
     "skill": {
         1: ("What is the core concept of {name}, and why is it used?", "technical", "Check understanding of core {name} concepts and purpose"),
-        2: ("Can you share a concrete example of how you used {name} in work or a project?", "technical", "Check hands-on experience and understanding of {name}"),
+        2: ("If you have used {name}, describe an example; otherwise explain how you would approach it.", "technical", "Check hands-on experience and understanding of {name}"),
         3: ("What trade-offs, performance or scalability challenges, and alternatives do you consider when adopting or designing with {name}?", "technical", "Check advanced design, troubleshooting, and trade-off reasoning for {name}"),
     },
     "experience": {
-        1: ("Why is competency in '{name}' important in day-to-day engineering work?", "experience", "Check foundational understanding and awareness of '{name}'"),
+        1: ("Why is competency in '{name}' important in day-to-day work in this role?", "experience", "Check foundational understanding and awareness of '{name}'"),
         2: ("Tell me about the experience in your career most relevant to '{name}'.", "experience", "Check depth of relevant work experience"),
-        3: ("Describe a complex issue or incident in '{name}' where you diagnosed the root cause and improved the system or process.", "experience", "Check advanced problem-solving, trade-offs, and improvement ownership"),
+        3: ("If you encountered a complex issue related to '{name}', explain your reasoning and response; otherwise describe a plausible approach.", "experience", "Check advanced problem-solving, trade-offs, and improvement ownership"),
     },
     "project": {
         1: ("What do you consider the most important principle when working on a project like '{name}'?", "experience", "Check baseline project understanding and approach for '{name}'"),
