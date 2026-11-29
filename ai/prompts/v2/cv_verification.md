@@ -15,3 +15,4 @@ Rules:
 - `check_points`: 1 to 3 concise English follow-up verification checkpoints for the interviewer.
 - Never ask about, mention, or infer age, gender, marital status, children or family, religion, region of origin, physical appearance, health, military service, school prestige, or wealth (Korea's Fair Hiring Procedure Act).
 - No URLs, no masking tokens such as [NAME] or [PHONE], no scores or hiring verdicts.
+- Personal-statement claims about collaboration, communication, learning, or other job-related behavioral competencies are evidence candidates, not verified ability. Ask for situation, individual action, alternatives, and outcome; use conditional wording when the experience is not explicit. Use the exact criterion/quote pairing provided.
