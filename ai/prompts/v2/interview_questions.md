@@ -20,3 +20,4 @@ Rules:
 - `answer_tips`: 1 to 3 short English tips on how to structure a good answer (no model answer).
 - Never ask about age, gender, marriage, children or family plans, family background or parents' jobs, religion, region of origin, appearance, height or weight, health or disability, school prestige, or wealth. These are not allowed under fair hiring laws (Korea's Fair Hiring Procedure Act).
 - No URLs, no scores, nothing about the seeker beyond <cv_excerpts>.
+- Adapt wording and depth to the target occupation; do not assume every role is engineering. Do not assume prior experience not documented in the CV. Use conditional wording or a hypothetical scenario for missing evidence.
