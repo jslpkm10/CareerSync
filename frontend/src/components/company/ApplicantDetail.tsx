@@ -16,6 +16,7 @@ import { useConfirmFocus } from '@/components/common/useConfirmFocus';
 import ui from '@/components/common/ui.module.css';
 import { CandidateCv, CriterionEvidence } from './CandidateEvidence';
 import FitContribution from './FitContribution';
+import PolicyPreview from './PolicyPreview';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
@@ -350,6 +351,10 @@ export default function ApplicantDetail({
             </div>
 
             {evaluation.state.status === 'ok' && <FitContribution row={row} evaluation={evaluation.state.data} />}
+
+            {evaluation.state.status === 'ok' && evaluation.state.data.status === 'done' && (
+              <PolicyPreview key={row.application_id} evaluation={evaluation.state.data} />
+            )}
 
             {/* Criterion evidence cards */}
             <div className={w.stackMd}>
