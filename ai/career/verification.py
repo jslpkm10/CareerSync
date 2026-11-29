@@ -99,6 +99,9 @@ def evidence_candidates(masked_cv: str, criteria: Sequence[CriterionInfo]) -> li
         words = _terms(quote)
         for criterion in criteria:
             common = words & _terms(criterion.name + " " + criterion.description)
+            # A Korean criterion name may carry a grammatical particle in a CV sentence.
+            if quote in summary_lines and criterion.category == "other":
+                common |= {word for word in _terms(criterion.name) if re.search(r"[가-힣]", word) and word in quote}
             if not common and (criterion.category != "project" or quote in summary_lines):
                 continue
             # A quantified result WITH explicit ownership is relatively well explained.
