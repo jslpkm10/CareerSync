@@ -6,6 +6,7 @@ import type { AccountUpdateIn, ConsentIn, LoginIn, PasswordChangeIn, RegisterIn,
 import type { InterviewOut, RoadmapOut } from '@/types/career';
 import type { AppErrorBody, ValidationIssue } from '@/types/common';
 import type { VerificationOut } from '@/types/verification';
+import type { PolicyPreviewResult } from '@/types/policyPreview';
 import type {
   ConsentTextOut,
   CreatedSessionOut,
@@ -192,6 +193,7 @@ export const api = {
     request<{ application_id: number; job_id: number; text: string }>('GET', `/applications/${id}/cv-source`),
   evaluation: (applicationId: number) => request<EvaluationOut>('GET', `/applications/${applicationId}/evaluation`),
   verificationQuestions: (applicationId: number) => request<VerificationOut>('POST', `/applications/${applicationId}/verification-questions`),
+  policyPreview: (applicationId: number, body: unknown) => request<PolicyPreviewResult>('POST', `/applications/${applicationId}/policy-preview`, body),
   retryEvaluation: (applicationId: number) => request<EvaluationOut>('POST', `/applications/${applicationId}/evaluation/retry`),
   setApplicationStatus: (applicationId: number, status: ApplicationStatus) =>
     request<ApplicationOut>('PUT', `/applications/${applicationId}/status`, { status }),
