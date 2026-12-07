@@ -79,7 +79,7 @@ export default function SourceImportPanel({
           <span>{t('source.poster')}</span>
           <input
             type="file"
-            accept="image/png,image/jpeg"
+            accept="application/pdf,image/png,image/jpeg"
             disabled={busy !== null}
             onChange={(e) => {
               void recognize(e.target.files?.[0]);
